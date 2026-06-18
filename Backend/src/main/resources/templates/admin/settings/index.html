@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::body/content})}">
+<body>
+<content>
+<section class="header">
+    <div><h1>Settings</h1><div class="subtle">General app configuration, API tokens, and Google SAML.</div></div>
+</section>
+
+<section class="grid two">
+    <article class="panel">
+        <h2>General</h2>
+        <form method="post" th:action="@{/settings/general}" class="grid">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <div><label>App name</label><input name="appName" th:value="${settings?.get('app_name') ?: 'AMS'}"/></div>
+            <div><label>Organization</label><input name="organizationName" th:value="${settings?.get('organization_name') ?: 'School of Interns'}"/></div>
+            <div><label>App URL</label><input name="appUrl" th:value="${settings?.get('app_url') ?: ''}"/></div>
+            <div><label>Remote update manifest URL</label><input name="updateManifestUrl" th:value="${settings?.get('update_manifest_url') ?: ''}"/></div>
+            <div class="actions"><button type="submit">Save general settings</button></div>
+        </form>
+    </article>
+
+    <article class="panel">
+        <h2>API tokens</h2>
+        <div th:if="${plainToken}" class="notice success">
+            Newly created token: <div class="code" th:text="${plainToken}"></div>
+        </div>
+        <form method="post" th:action="@{/settings/api-token}" class="grid">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <div><label>Token name</label><input name="name" value="Primary API token"/></div>
+            <div><label>Scopes</label><input name="scopes" value="users:read,users:write,webhooks:receive"/></div>
+            <div class="actions"><button type="submit">Create token</button></div>
+        </form>
+        <div class="table-wrap" style="margin-top:18px">
+            <table>
+                <thead><tr><th>Name</th><th>Hint</th><th>Last used</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="t : ${tokens}">
+                    <td th:text="${t.name}"></td>
+                    <td th:text="${t.tokenHint}"></td>
+                    <td th:text="${t.lastUsedAt ?: '-'}"></td>
+                    <td>
+                        <form class="inline" method="post" th:action="@{/settings/api-token/{id}/delete(id=${t.id})}">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button type="submit" class="btn-danger" onclick="return confirm('Delete this token?')">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+
+<section class="panel" style="margin-top:18px">
+    <h2>Google SAML</h2>
+    <p class="muted">Configure Google Workspace as the IdP.</p>
+    <form method="post" th:action="@{/settings/saml}" class="grid">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <div class="row">
+            <div>
+                <label>Enable SAML</label>
+                <select name="samlEnabled">
+                    <option value="0" th:selected="${settings?.get('saml_enabled') != '1'}">Disabled</option>
+                    <option value="1" th:selected="${settings?.get('saml_enabled') == '1'}">Enabled</option>
+                </select>
+            </div>
+            <div>
+                <label>NameID format</label>
+                <input name="samlNameidFormat" th:value="${settings?.get('saml_nameid_format') ?: ''}" placeholder="Leave blank for Google default"/>
+            </div>
+        </div>
+        <div><label>Google IdP entity ID</label><input name="samlGoogleEntityId" th:value="${settings?.get('saml_google_entity_id') ?: ''}"/></div>
+        <div><label>Google SSO URL</label><input name="samlGoogleSsoUrl" th:value="${settings?.get('saml_google_sso_url') ?: ''}"/></div>
+        <div><label>Google X.509 certificate</label><textarea name="samlGoogleCertificate" th:text="${settings?.get('saml_google_certificate') ?: ''}"></textarea></div>
+        <div class="row">
+            <div><label>SP Entity ID override</label><input name="samlSpEntityId" th:value="${settings?.get('saml_sp_entity_id') ?: ''}"/></div>
+            <div><label>SP ACS URL override</label><input name="samlSpAcsUrl" th:value="${settings?.get('saml_sp_acs_url') ?: ''}"/></div>
+        </div>
+        <div><label>RelayState</label><input name="samlRelayState" th:value="${settings?.get('saml_relay_state') ?: ''}" placeholder="Optional"/></div>
+        <div class="actions"><button type="submit">Save SAML settings</button></div>
+    </form>
+</section>
+</content>
+</body>
+</html>

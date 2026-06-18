@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::body/content})}">
+<body>
+<content>
+<section class="header">
+    <div><h1>Provisioning</h1><div class="subtle">Connect external identity providers.</div></div>
+    <div class="actions">
+        <form method="post" th:action="@{/provisioning/process}">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit">Process queue</button>
+        </form>
+    </div>
+</section>
+
+<!-- Stats -->
+<section class="grid three">
+    <article class="panel stat-card">
+        <div class="stat-value" th:text="${stats?.get('pending') ?: 0}">0</div>
+        <div class="stat-label">Pending jobs</div>
+    </article>
+    <article class="panel stat-card">
+        <div class="stat-value" th:text="${stats?.get('failed') ?: 0}">0</div>
+        <div class="stat-label">Failed jobs</div>
+    </article>
+    <article class="panel stat-card">
+        <div class="stat-value" th:text="${stats?.get('healthyLinks') ?: 0}">0</div>
+        <div class="stat-label">Healthy links</div>
+    </article>
+</section>
+
+<!-- Provider cards -->
+<section class="grid two" style="margin-top:18px">
+    <article class="panel" th:each="entry : ${providers}">
+        <h2 th:text="${entry.value.get('label')}">Provider</h2>
+        <p class="muted" th:text="${entry.value.get('description')}"></p>
+        <div th:if="${entry.value.get('enabled') && !entry.value.get('configured')}" class="notice error"
+             th:text="${entry.value.get('configurationError')}"></div>
+        <form method="post" th:action="@{/provisioning/{p}(p=${entry.key})}" class="grid">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <div>
+                <label>Enable</label>
+                <select name="enabled">
+                    <option value="0" th:selected="${!entry.value.get('enabled')}">Disabled</option>
+                    <option value="1" th:selected="${entry.value.get('enabled')}">Enabled</option>
+                </select>
+            </div>
+            <!-- Google -->
+            <div th:if="${entry.key == 'google'}">
+                <div><label>Auth mode</label>
+                    <select name="authMode">
+                        <option value="service_account">Service account</option>
+                        <option value="bearer">Bearer token</option>
+                    </select>
+                </div>
+                <div><label>Service account JSON</label><textarea name="serviceAccountJson" th:text="${entry.value.get('config') instanceof T(java.util.Map) ? entry.value.get('config').get('serviceAccountJson') : ''}"></textarea></div>
+                <div><label>Delegated admin email</label><input name="delegatedAdminEmail"/></div>
+                <div><label>Org unit path</label><input name="orgUnitPath"/></div>
+                <div><label>Default password</label><input name="defaultPassword"/></div>
+                <div><label>Force password change</label>
+                    <select name="forcePasswordChange"><option value="1">Yes</option><option value="0">No</option></select>
+                </div>
+            </div>
+            <!-- Microsoft -->
+            <div th:if="${entry.key == 'microsoft'}">
+                <div><label>Tenant ID</label><input name="tenantId"/></div>
+                <div><label>Client ID</label><input name="clientId"/></div>
+                <div><label>Client secret</label><input name="clientSecret" type="password"/></div>
+                <div><label>Default password</label><input name="defaultPassword"/></div>
+            </div>
+            <!-- HubSpot -->
+            <div th:if="${entry.key == 'hubspot'}">
+                <div><label>Private app token</label><input name="accessToken" type="password"/></div>
+                <div><label>Role ID</label><input name="roleId"/></div>
+                <div><label>Primary team ID</label><input name="primaryTeamId"/></div>
+                <div><label>Secondary team IDs</label><input name="secondaryTeamIds" placeholder="comma-separated"/></div>
+            </div>
+            <!-- Zoho -->
+            <div th:if="${entry.key == 'zoho'}">
+                <div><label>Access token</label><input name="accessToken" type="password"/></div>
+                <div><label>Base URL</label><input name="baseUrl" value="https://cliq.zoho.com"/></div>
+                <div><label>Team IDs</label><input name="teamIds" placeholder="comma-separated"/></div>
+                <div><label>Channel IDs</label><input name="channelIds" placeholder="comma-separated"/></div>
+            </div>
+            <div class="actions"><button type="submit">Save</button></div>
+        </form>
+    </article>
+</section>
+
+<!-- Recent jobs -->
+<section class="panel" style="margin-top:18px">
+    <h2>Recent jobs</h2>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Provider</th><th>Operation</th><th>Status</th><th>Attempts</th><th>Error</th><th>Created</th></tr></thead>
+            <tbody>
+            <tr th:each="j : ${jobs}">
+                <td th:text="${j.provider}"></td>
+                <td th:text="${j.operation}"></td>
+                <td><span class="badge" th:text="${j.status}"></span></td>
+                <td th:text="${j.attempts}"></td>
+                <td th:text="${j.lastError ?: '-'}"></td>
+                <td th:text="${j.createdAt}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(jobs)}"><td colspan="6" class="muted">No jobs yet.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</content>
+</body>
+</html>

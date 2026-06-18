@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::body/content})}">
+<body>
+<content>
+<section class="header">
+    <div>
+        <h1>Users</h1>
+        <div class="subtle">Manage organization accounts.</div>
+    </div>
+    <div class="actions">
+        <a th:href="@{/users/create}" class="btn">Add user</a>
+    </div>
+</section>
+
+<section class="panel">
+    <form method="get" th:action="@{/users}" class="search-row">
+        <input name="q" th:value="${search}" placeholder="Search users…"/>
+        <button type="submit">Search</button>
+        <a th:if="${search}" th:href="@{/users}">Clear</a>
+    </form>
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Department</th><th>Created</th><th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${users}">
+                <td th:text="${u.fullName}"></td>
+                <td th:text="${u.email}"></td>
+                <td><span class="badge" th:text="${u.role}"></span></td>
+                <td><span class="badge" th:classappend="${u.status == 'active'} ? 'badge-green' : 'badge-red'" th:text="${u.status}"></span></td>
+                <td th:text="${u.department ?: '-'}"></td>
+                <td th:text="${u.createdAt}"></td>
+                <td>
+                    <a th:href="@{/users/{id}/edit(id=${u.id})}">Edit</a>
+                    <form class="inline" method="post" th:action="@{/users/{id}/delete(id=${u.id})}">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <button type="submit" class="btn-danger" onclick="return confirm('Delete this user?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(users)}">
+                <td colspan="7" class="muted">No users found.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</content>
+</body>
+</html>

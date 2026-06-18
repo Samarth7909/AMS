@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout(~{::body/content})}">
+<body>
+<content>
+<section class="header">
+    <div>
+        <h1 th:text="${selfServiceOnly} ? 'My account' : 'Dashboard'">Dashboard</h1>
+        <div class="subtle" th:text="${settings?.get('organization_name') ?: 'Account Management System'}"></div>
+    </div>
+</section>
+
+<!-- Self-service view for basic users -->
+<div th:if="${selfServiceOnly}" class="panel">
+    <h2>Your account</h2>
+    <table>
+        <tr><th>Name</th><td th:text="${currentUser?.fullName}"></td></tr>
+        <tr><th>Email</th><td th:text="${currentUser?.email}"></td></tr>
+        <tr><th>Role</th><td th:text="${currentUser?.role}"></td></tr>
+        <tr><th>Status</th><td th:text="${currentUser?.status}"></td></tr>
+    </table>
+</div>
+
+<!-- Admin dashboard -->
+<div th:unless="${selfServiceOnly}">
+    <section class="grid three">
+        <article class="panel stat-card">
+            <div class="stat-value" th:text="${totalUsers}">0</div>
+            <div class="stat-label">Total users</div>
+        </article>
+        <article class="panel stat-card">
+            <div class="stat-value" th:text="${activeWebhooks}">0</div>
+            <div class="stat-label">Active webhooks</div>
+        </article>
+        <article class="panel stat-card">
+            <div class="stat-value" th:text="${settings?.get('app_name') ?: 'AMS'}">AMS</div>
+            <div class="stat-label">System</div>
+        </article>
+    </section>
+
+    <section class="panel" style="margin-top:18px">
+        <h2>Recent activity</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Action</th><th>Entity</th><th>User</th><th>IP</th><th>Time</th></tr></thead>
+                <tbody>
+                <tr th:each="log : ${recentActivity}">
+                    <td th:text="${log.action}"></td>
+                    <td th:text="${log.entityType} + (${log.entityId} != null ? ' #' + ${log.entityId} : '')"></td>
+                    <td th:text="${log.userId ?: '-'}"></td>
+                    <td th:text="${log.ipAddress}"></td>
+                    <td th:text="${log.createdAt}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(recentActivity)}">
+                    <td colspan="5" class="muted">No activity yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+</content>
+</body>
+</html>

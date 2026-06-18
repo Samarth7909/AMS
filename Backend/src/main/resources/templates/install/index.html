@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${title}">Install AMS</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body class="guest-body">
+<div class="guest-wrap">
+    <div class="guest-card">
+        <h1>Install Account Management System</h1>
+        <p class="subtle">Set up your database and create the first super-admin account.</p>
+
+        <div th:if="${successMsg}" class="notice success" th:text="${successMsg}"></div>
+        <div th:if="${errorMsg}" class="notice error" th:text="${errorMsg}"></div>
+
+        <div th:if="${param.done}" class="notice success">
+            Installation complete. Please restart the application, then <a th:href="@{/login}">sign in</a>.
+        </div>
+
+        <form th:unless="${param.done}" method="post" th:action="@{/install}" class="grid">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+            <h2>Application</h2>
+            <div>
+                <label for="appName">App name</label>
+                <input id="appName" name="appName" value="AMS" required/>
+            </div>
+            <div>
+                <label for="organizationName">Organization name</label>
+                <input id="organizationName" name="organizationName" value="School of Interns" required/>
+            </div>
+            <div>
+                <label for="appUrl">App URL</label>
+                <input id="appUrl" name="appUrl" placeholder="https://ams.example.com"/>
+            </div>
+
+            <h2>Database</h2>
+            <div>
+                <label for="dbDriver">Database driver</label>
+                <select id="dbDriver" name="dbDriver" onchange="toggleDb(this.value)">
+                    <option value="mysql">MySQL / MariaDB</option>
+                    <option value="sqlite">SQLite</option>
+                </select>
+            </div>
+            <div id="mysqlFields">
+                <div>
+                    <label for="dbHost">Host</label>
+                    <input id="dbHost" name="dbHost" value="127.0.0.1"/>
+                </div>
+                <div>
+                    <label for="dbPort">Port</label>
+                    <input id="dbPort" name="dbPort" value="3306"/>
+                </div>
+                <div>
+                    <label for="dbName">Database name</label>
+                    <input id="dbName" name="dbName"/>
+                </div>
+                <div>
+                    <label for="dbUser">Username</label>
+                    <input id="dbUser" name="dbUser"/>
+                </div>
+                <div>
+                    <label for="dbPassword">Password</label>
+                    <input id="dbPassword" name="dbPassword" type="password"/>
+                </div>
+            </div>
+            <div id="sqliteFields" style="display:none">
+                <div>
+                    <label for="sqlitePath">SQLite file path</label>
+                    <input id="sqlitePath" name="sqlitePath" placeholder="./storage/ams.db"/>
+                </div>
+            </div>
+
+            <h2>Super-admin account</h2>
+            <div>
+                <label for="adminName">Full name</label>
+                <input id="adminName" name="adminName" required/>
+            </div>
+            <div>
+                <label for="adminEmail">Email</label>
+                <input id="adminEmail" name="adminEmail" type="email" required/>
+            </div>
+            <div>
+                <label for="adminPassword">Password (min 10 characters)</label>
+                <input id="adminPassword" name="adminPassword" type="password" required minlength="10"/>
+            </div>
+
+            <div class="actions">
+                <button type="submit">Install</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+function toggleDb(v) {
+    document.getElementById('mysqlFields').style.display = v === 'mysql' ? '' : 'none';
+    document.getElementById('sqliteFields').style.display = v === 'sqlite' ? '' : 'none';
+}
+</script>
+</body>
+</html>

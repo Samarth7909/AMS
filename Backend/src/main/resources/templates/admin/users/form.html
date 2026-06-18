@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::body/content})}">
+<body>
+<content>
+<section class="header">
+    <div>
+        <h1 th:text="${title}">User</h1>
+    </div>
+    <div class="actions">
+        <a th:href="@{/users}">Back to users</a>
+    </div>
+</section>
+
+<section class="panel">
+    <form method="post" th:action="${action}" class="grid">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <div class="row">
+            <div>
+                <label for="fullName">Full name *</label>
+                <input id="fullName" name="fullName" th:value="${userRecord?.fullName}" required/>
+            </div>
+            <div>
+                <label for="organizationEmail">Organization email *</label>
+                <input id="organizationEmail" name="organizationEmail" type="email" th:value="${userRecord?.email}" required/>
+            </div>
+        </div>
+        <div class="row">
+            <div>
+                <label for="personalEmail">Personal email</label>
+                <input id="personalEmail" name="personalEmail" type="email" th:value="${userRecord?.personalEmail}"/>
+            </div>
+            <div>
+                <label for="phone">Phone</label>
+                <input id="phone" name="phone" th:value="${userRecord?.phone}"/>
+            </div>
+        </div>
+        <div class="row">
+            <div>
+                <label for="department">Department</label>
+                <input id="department" name="department" th:value="${userRecord?.department}"/>
+            </div>
+            <div>
+                <label for="title">Title</label>
+                <input id="title" name="title" th:value="${userRecord?.title}"/>
+            </div>
+        </div>
+        <div class="row">
+            <div>
+                <label for="employeeId">Employee ID</label>
+                <input id="employeeId" name="employeeId" th:value="${userRecord?.employeeId}"/>
+            </div>
+            <div>
+                <label for="externalId">External ID</label>
+                <input id="externalId" name="externalId" th:value="${userRecord?.externalId}"/>
+            </div>
+        </div>
+        <div class="row">
+            <div>
+                <label for="role">Role</label>
+                <select id="role" name="role">
+                    <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"
+                            th:selected="${userRecord != null && r == userRecord.role}"></option>
+                </select>
+            </div>
+            <div>
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="active" th:selected="${userRecord == null || userRecord.status == 'active'}">Active</option>
+                    <option value="inactive" th:selected="${userRecord?.status == 'inactive'}">Inactive</option>
+                    <option value="suspended" th:selected="${userRecord?.status == 'suspended'}">Suspended</option>
+                </select>
+            </div>
+        </div>
+        <div>
+            <label for="password" th:text="${userRecord == null} ? 'Password (min 10 characters) *' : 'New password (leave blank to keep current)'">Password</label>
+            <input id="password" name="password" type="password" th:required="${userRecord == null}" minlength="10"/>
+        </div>
+
+        <div class="actions">
+            <button type="submit" th:text="${userRecord == null} ? 'Create user' : 'Save changes'">Save</button>
+            <a th:href="@{/users}">Cancel</a>
+        </div>
+    </form>
+</section>
+</content>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::body/content})}">
+<body>
+<content>
+<section class="header">
+    <div><h1>Development</h1><div class="subtle">Architecture, API reference, and release history for developers.</div></div>
+</section>
+
+<section class="panel">
+    <h2>Project structure</h2>
+    <table>
+        <thead><tr><th>Package / Path</th><th>Purpose</th></tr></thead>
+        <tbody>
+        <tr><td><code>com.ams.controller</code></td><td>Web MVC controllers (thin, delegate to services)</td></tr>
+        <tr><td><code>com.ams.controller.api</code></td><td>REST API controller for user CRUD and inbound webhooks</td></tr>
+        <tr><td><code>com.ams.service</code></td><td>Business logic: users, webhooks, settings, audit, updater, install</td></tr>
+        <tr><td><code>com.ams.service.provisioning</code></td><td>Provisioning orchestration and 4 provider connectors</td></tr>
+        <tr><td><code>com.ams.repository</code></td><td>Spring Data JPA repositories</td></tr>
+        <tr><td><code>com.ams.model</code></td><td>JPA entities (9 tables)</td></tr>
+        <tr><td><code>com.ams.security</code></td><td>Spring Security config, UserDetails, role enum</td></tr>
+        <tr><td><code>com.ams.scheduler</code></td><td>@Scheduled background workers for webhooks and provisioning</td></tr>
+        <tr><td><code>resources/templates</code></td><td>Thymeleaf HTML templates</td></tr>
+        <tr><td><code>resources/static</code></td><td>CSS and JS assets</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<section class="panel" style="margin-top:18px">
+    <h2>Role hierarchy</h2>
+    <table>
+        <thead><tr><th>Role</th><th>Rank</th><th>Access</th></tr></thead>
+        <tbody>
+        <tr><td>user</td><td>10</td><td>Self-service dashboard only</td></tr>
+        <tr><td>manager</td><td>20</td><td>+ User list, create, edit</td></tr>
+        <tr><td>it</td><td>30</td><td>+ Webhooks, Documentation, Development</td></tr>
+        <tr><td>admin</td><td>40</td><td>+ Settings, Provisioning, Updates, user delete</td></tr>
+        <tr><td>super-admin</td><td>50</td><td>Everything including SAML settings</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<section class="panel" style="margin-top:18px">
+    <h2>Database tables</h2>
+    <table>
+        <thead><tr><th>Table</th><th>Purpose</th></tr></thead>
+        <tbody>
+        <tr><td>users</td><td>Core identity store</td></tr>
+        <tr><td>settings</td><td>Key-value configuration</td></tr>
+        <tr><td>api_tokens</td><td>Hashed bearer tokens</td></tr>
+        <tr><td>webhooks</td><td>Outbound/inbound endpoint definitions</td></tr>
+        <tr><td>webhook_events</td><td>Queued deliveries with retry state</td></tr>
+        <tr><td>audit_logs</td><td>Action trail</td></tr>
+        <tr><td>updates</td><td>Installed update history</td></tr>
+        <tr><td>provisioning_links</td><td>Per-provider remote identity mapping</td></tr>
+        <tr><td>provisioning_jobs</td><td>Provisioning queue</td></tr>
+        </tbody>
+    </table>
+</section>
+</content>
+</body>
+</html>

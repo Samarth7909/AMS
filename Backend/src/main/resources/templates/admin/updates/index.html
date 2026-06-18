@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::body/content})}">
+<body>
+<content>
+<section class="header">
+    <div><h1>Updates</h1><div class="subtle">Install ZIP update packages or apply remote updates.</div></div>
+</section>
+
+<section class="grid two">
+    <article class="panel">
+        <h2>Upload package</h2>
+        <form method="post" th:action="@{/updates/upload}" enctype="multipart/form-data" class="grid">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <div><label>ZIP update package</label><input type="file" name="package" accept=".zip" required/></div>
+            <div class="actions"><button type="submit">Install update</button></div>
+        </form>
+    </article>
+
+    <article class="panel">
+        <h2>Remote update</h2>
+        <div th:if="${manifestError}" class="notice error" th:text="${manifestError}"></div>
+        <div th:if="${!#maps.isEmpty(remoteManifest)}" class="notice success">
+            Remote manifest loaded: <strong th:text="${remoteManifest.get('name') ?: remoteManifest.get('version')}"></strong>
+            (v<span th:text="${remoteManifest.get('version')}"></span>)
+        </div>
+        <form method="post" th:action="@{/updates/remote}" class="grid">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <div><label>Package URL</label><input name="packageUrl" type="url" th:value="${remoteManifest?.get('package_url') ?: ''}"/></div>
+            <div><label>SHA-256 checksum (optional)</label><input name="packageSha256" th:value="${remoteManifest?.get('package_sha256') ?: ''}"/></div>
+            <div class="actions"><button type="submit">Apply remote update</button></div>
+        </form>
+    </article>
+</section>
+
+<section class="panel" style="margin-top:18px">
+    <h2>Update history</h2>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Version</th><th>Source</th><th>Status</th><th>Installed</th></tr></thead>
+            <tbody>
+            <tr th:each="u : ${history}">
+                <td th:text="${u.version}"></td>
+                <td th:text="${u.source}"></td>
+                <td><span class="badge badge-green" th:text="${u.status}"></span></td>
+                <td th:text="${u.installedAt}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(history)}"><td colspan="4" class="muted">No updates installed yet.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</content>
+</body>
+</html>

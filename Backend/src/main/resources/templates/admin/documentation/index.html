@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::body/content})}">
+<body>
+<content>
+<section class="header">
+    <div><h1>Documentation</h1><div class="subtle">Operator handbook for provisioning, architecture, and operations.</div></div>
+</section>
+
+<section class="panel">
+    <h2>Provisioning providers</h2>
+    <div class="grid two">
+        <article th:each="entry : ${providers}" class="panel">
+            <h3 th:text="${entry.value.get('label')}">Provider</h3>
+            <p class="muted">Capabilities:
+                <span th:each="cap, i : ${entry.value.get('capabilities')}"
+                      th:text="${cap + (i.last ? '' : ', ')}"></span>
+            </p>
+            <p><span class="badge" th:classappend="${entry.value.get('enabled')} ? 'badge-green' : ''"
+                     th:text="${entry.value.get('enabled')} ? 'Enabled' : 'Disabled'"></span></p>
+        </article>
+    </div>
+</section>
+
+<section class="panel" style="margin-top:18px">
+    <h2>Architecture overview</h2>
+    <ul>
+        <li>Spring Boot 3 + Thymeleaf + Spring Data JPA</li>
+        <li>MySQL / MariaDB or SQLite via web installer</li>
+        <li>Role-based access: user, manager, it, admin, super-admin</li>
+        <li>Outbound webhooks with HMAC-SHA256 signatures and retry queue</li>
+        <li>Provisioning connectors: Google Workspace, Microsoft 365, HubSpot, Zoho Cliq</li>
+        <li>Google SAML SP with assertion validation</li>
+        <li>ZIP-based update installer with file backup and SQL migration support</li>
+        <li>Background workers via @Scheduled (60s interval)</li>
+    </ul>
+</section>
+
+<section class="panel" style="margin-top:18px">
+    <h2>API summary</h2>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Purpose</th></tr></thead>
+            <tbody>
+            <tr><td>GET</td><td>/api/v1/users</td><td>Bearer / X-API-Key</td><td>List users</td></tr>
+            <tr><td>POST</td><td>/api/v1/users</td><td>Bearer / X-API-Key</td><td>Create user</td></tr>
+            <tr><td>GET</td><td>/api/v1/users/{id}</td><td>Bearer / X-API-Key</td><td>Get user</td></tr>
+            <tr><td>PUT</td><td>/api/v1/users/{id}</td><td>Bearer / X-API-Key</td><td>Update user</td></tr>
+            <tr><td>DELETE</td><td>/api/v1/users/{id}</td><td>Bearer / X-API-Key</td><td>Delete user</td></tr>
+            <tr><td>POST</td><td>/api/v1/webhooks/inbound</td><td>X-AMS-Signature</td><td>Inbound webhook</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</content>
+</body>
+</html>
