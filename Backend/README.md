@@ -1,6 +1,6 @@
 # AMS — Account Management System (Java / Spring Boot)
 
-Full rewrite of the PHP AMS project in **Java 21 + Spring Boot 3 + Thymeleaf + Spring Data JPA**.
+AMS project in **Java 21 + Spring Boot 3 + Thymeleaf + Spring Data JPA**.
 
 ## Stack
 
